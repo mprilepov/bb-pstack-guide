@@ -1,0 +1,42 @@
+{
+  "name": "bb-plugin-pstack-guide",
+  "version": "0.1.0",
+  "author": "mprilepov",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mprilepov/bb-pstack-guide.git"
+  },
+  "private": true,
+  "type": "module",
+  "description": "Русский справочник pstack для BB. Выбор команды добавляет её в черновик Claude или Codex без отправки.",
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "Команды pstack",
+    "description": "Справочник для Claude и Codex с поиском, примерами и избранным. Вставляет команду в черновик без отправки.",
+    "branding": {
+      "icon": "Layers"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "skills": []
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "bb plugin build .",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
