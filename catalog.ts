@@ -1,15 +1,33 @@
 import data from "./commands.json" with { type: "json" };
 
+export type BlockId = "back" | "understand" | "task" | "choose" | "do" | "check" | "text" | "agents";
+export const blocks: readonly Readonly<{ id: BlockId; name: string }>[] = [
+  { id: "back", name: "Вернуться" },
+  { id: "understand", name: "Понять" },
+  { id: "task", name: "Поставить задачу" },
+  { id: "choose", name: "Выбрать решение" },
+  { id: "do", name: "Сделать" },
+  { id: "check", name: "Проверить" },
+  { id: "text", name: "Поправить тексты" },
+  { id: "agents", name: "Научить агентов" },
+];
+
 export type Entry = Readonly<{
   id: string;
   title: string;
   desc: string;
+  when: string;
   example: string;
   tags: string;
-  group: string;
+  block: BlockId;
+  /** Set for principles: a short label and the plain sentence added to a draft. */
+  rule: Readonly<{ label: string; say: string }> | null;
 }>;
+export type RuleEntry = Entry & { rule: NonNullable<Entry["rule"]> };
 
-export const entries: readonly Entry[] = data;
+export const entries = data as readonly Entry[];
+export const commands = entries.filter(e => !e.rule);
+export const rules = entries.filter((e): e is RuleEntry => e.rule !== null);
 export type Provider = "codex" | "claude-code";
 
 export function supportedProvider(value: unknown): Provider | null {
@@ -31,9 +49,10 @@ function normalize(text: string): string {
     .replace(/[«»“”!?.,…()]/g, " ").trim();
 }
 
-const index = entries.map(({id, group, title, desc, example, tags}) =>
-  normalize([id, group, title, desc, example, tags].join(" ")),
-);
+const blockNames = new Map(blocks.map(b => [b.id, b.name]));
+const index = entries.map(e => normalize([
+  e.id, blockNames.get(e.block), e.title, e.desc, e.when, e.example, e.tags, e.rule?.label, e.rule?.say,
+].join(" ")));
 
 export function search(query: string): readonly Entry[] {
   const clean = normalize(query).replace(/^[$/]?(?:pstack:)?/, "").trim();

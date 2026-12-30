@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-pstack-guide",
-  "version": "0.1.0",
+  "version": "0.2.2",
   "author": "mprilepov",
   "license": "MIT",
   "repository": {
@@ -9,14 +9,14 @@
   },
   "private": true,
   "type": "module",
-  "description": "Русский справочник pstack для BB. Выбор команды добавляет её в черновик Claude или Codex без отправки.",
+  "description": "Русский справочник pstack для BB: выбор по смыслу, правила и фразы под текущий чат. Добавляет в черновик Claude или Codex без отправки.",
   "engines": {
     "bb": ">=0.52",
     "bbPluginSdk": ">=0.6.255"
   },
   "bb": {
     "name": "Команды pstack",
-    "description": "Справочник для Claude и Codex с поиском, примерами и избранным. Вставляет команду в черновик без отправки.",
+    "description": "Команды pstack по смыслу, правила с галочками и фразы под текущий чат. Вставляет в черновик без отправки.",
     "branding": {
       "icon": "Layers"
     },
@@ -38,5 +38,8 @@
     "typescript": "5.9.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

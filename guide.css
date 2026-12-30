@@ -1,3 +1,20 @@
+.psg-open-row { display: flex; justify-content: flex-end; pointer-events: none }
+.psg-open {
+  pointer-events: auto;
+  min-height: 26px;
+  padding: 2px 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.psg-open:hover { background: var(--muted) }
+.psg-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px }
+@media (pointer: coarse) { .psg-open { min-height: 34px; padding: 4px 16px; font-size: 13px; border-radius: 17px } }
 .psg-guide {
   container: pstack-guide / inline-size;
   display: flex;
@@ -6,7 +23,7 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
-  height: min(65dvh, 560px, var(--psg-available, 100dvh));
+  height: min(72dvh, 620px, var(--psg-available, 100dvh));
   max-height: 100%;
   padding: 8px;
   gap: 8px;
@@ -56,62 +73,46 @@
   height: 34px;
   color: var(--muted-foreground);
 }
-.psg-header, .psg-search, .psg-actions, .psg-lead {
+.psg-guide b { font-weight: 600 }
+.psg-top { display: flex; align-items: center; gap: 4px; flex: none }
+.psg-close { order: 1 }
+.psg-search {
   display: flex;
   align-items: center;
-}
-.psg-header { gap: 8px; padding-left: 8px }
-.psg-header h2 { font-size: 19px; line-height: 1.25; font-weight: 700; flex: none }
-.psg-provider {
-  margin-left: auto;
-  padding: 3px 9px;
-  border-radius: 14px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
-.psg-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 3px;
-  gap: 3px;
-}
-.psg-tabs button {
-  min-height: 34px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-.psg-tabs [aria-selected="true"], .psg-results {
-  background: var(--background);
-  color: var(--foreground);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-.psg-search {
-  flex: none;
+  flex: 1;
   gap: 8px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 3px 0 11px;
   border: 1px solid var(--border);
   border-radius: 9px;
   color: var(--muted-foreground);
   background: var(--background);
 }
-.psg-search input {
-  flex: 1;
-  width: 100%;
-  padding: 6px 0;
-  outline: none;
-  color: var(--foreground);
-}
+.psg-search input { flex: 1; width: 100%; padding: 6px 0; outline: none; color: var(--foreground) }
 .psg-search input::placeholder { color: var(--muted-foreground); opacity: 1 }
-.psg-status { padding: 0 8px; font-size: 13px; font-weight: 500; max-height: 18%; overflow: auto }
+.psg-status { padding: 0 8px; font-size: 13px; font-weight: 500; flex: none }
 .psg-status:empty { display: none }
+.psg-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 8px }
+.psg-blocks { display: flex; flex-direction: column; gap: 2px; overflow-y: auto }
+.psg-guide .psg-block { min-height: 36px; padding: 5px 12px; font-weight: 600; text-align: left; line-height: 1.2; flex: none; color: var(--muted-foreground) }
+.psg-guide .psg-block[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground) }
+.psg-tray { background: color-mix(in srgb, var(--primary) 14%, var(--background)) }
+.psg-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--muted-foreground);
+  border-radius: 5px;
+  color: transparent;
+}
+.psg-guide .psg-box .psg-icon { width: 13px; height: 13px; stroke-width: 3 }
+[aria-checked="true"] > .psg-box { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground) }
+.psg-side { display: flex; flex-direction: column; gap: 6px; min-height: 0 }
+.psg-tabs { display: flex; flex: none; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 10px }
+.psg-tabs button { flex: 1; min-height: 32px; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums }
+.psg-tabs [aria-pressed="true"], .psg-results { background: var(--background); color: var(--foreground) }
 .psg-results {
   flex: 1;
   min-height: 0;
@@ -119,107 +120,92 @@
   overscroll-behavior: contain;
   border-radius: 11px;
   border: 1px solid var(--border);
-  padding: 12px 14px;
-  scroll-padding: 10px;
-}
-.psg-guide[data-short] { overflow-y: auto; gap: 4px; padding: 4px }
-.psg-guide[data-short] .psg-results { min-height: 100px }
-.psg-guide[data-short] .psg-header h2 { font-size: 15px }
-.psg-guide[data-short] .psg-tabs button { min-height: 26px }
-@media (max-height: 440px) {
-  .psg-guide { overflow-y: auto; gap: 4px; padding: 4px }
-  .psg-guide .psg-results { min-height: 110px }
+  padding: 10px 14px;
 }
 .psg-group + .psg-group { margin-top: 12px }
-.psg-group h2 { color: var(--muted-foreground); font-size: 14px; font-weight: 700 }
-.psg-row {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  gap: 4px 8px;
-  padding: 9px 0;
-}
+.psg-group h2 { color: var(--muted-foreground); font-size: 13px; font-weight: 700 }
+.psg-row { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 10px; padding: 8px 0 }
 .psg-row + .psg-row { border-top: 1px solid var(--border) }
-.psg-lead { gap: 4px 8px; flex-wrap: wrap; align-self: center }
 .psg-row h3 { font-size: 15px; font-weight: 600; line-height: 1.35 }
-.psg-guide .psg-code, .psg-example code {
+.psg-guide :is(.psg-muted, .psg-hint) { color: var(--muted-foreground) }
+.psg-hint { font-size: 13px; padding: 4px 0 }
+.psg-hint:empty { display: none }
+.psg-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px }
+.psg-guide .psg-code {
   max-width: 100%;
-  font: 500 13px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  overflow-wrap: anywhere;
+  font: 400 12px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--muted-foreground);
   text-align: left;
 }
-.psg-guide .psg-code {
-  min-height: 28px;
-  border-radius: 14px;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--foreground) 25%, var(--background));
-}
-.psg-actions { gap: 2px }
+.psg-guide button.psg-code { min-height: 28px }
 .psg-guide .psg-insert {
-  min-height: 32px;
-  padding: 5px 10px;
+  min-height: 34px;
+  padding: 5px 12px;
   background: var(--primary);
   color: var(--primary-foreground);
-  border: 1px solid transparent;
   font-weight: 600;
   line-height: 1.3;
 }
-.psg-star[aria-pressed="true"] .psg-icon { fill: currentColor; color: var(--foreground) }
-.psg-guide .psg-description { grid-column: 1 / -1; color: var(--muted-foreground) }
-.psg-guide .psg-toggle {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  margin: -3px 0 -3px 3px;
-  gap: 2px;
+.psg-guide .psg-suggest {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: var(--muted);
   font-weight: 600;
-  color: var(--foreground);
 }
+.psg-guide .psg-tool.psg-star { width: 32px; height: 30px }
+.psg-star[aria-pressed="true"] .psg-icon { fill: currentColor; color: var(--foreground) }
+.psg-guide .psg-toggle { display: inline-flex; align-items: center; min-height: 28px; gap: 2px; font-size: 13px; font-weight: 600; text-align: left }
 .psg-toggle .psg-icon { width: 14px; height: 14px }
 .psg-toggle[aria-expanded="true"] .psg-icon { transform: rotate(180deg) }
-.psg-example:not([hidden]) {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  margin: 4px 0;
-  padding: 10px;
-  background: var(--muted);
-  border-radius: 8px;
-  gap: 10px;
-}
-.psg-example p { flex: 1; white-space: pre-wrap }
+.psg-example:not([hidden]) { grid-column: 1 / -1; padding: 8px 10px; background: var(--muted); border-radius: 8px }
+.psg-example p + p { margin-top: 4px }
+.psg-guide .psg-rule { display: flex; align-items: center; gap: 11px; min-height: 40px; text-align: left; color: var(--muted-foreground) }
+.psg-rule b { display: block; color: var(--foreground); font-size: 15px }
+.psg-tray { display: flex; align-items: center; flex: none; gap: 12px; padding: 5px 5px 5px 12px; border-radius: 10px }
+.psg-tray > span { flex: 1; white-space: nowrap }
 .psg-empty { margin: 14px auto; text-align: center }
 .psg-empty button { margin-top: 10px }
 @media (hover: hover) and (pointer: fine) {
-  .psg-guide :is(.psg-tool,.psg-code):enabled:hover, .psg-tabs [aria-selected="false"]:hover {
+  .psg-guide :is(.psg-tool, .psg-block[aria-pressed="false"], button.psg-code):enabled:hover {
     color: var(--foreground);
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
   .psg-guide .psg-insert:enabled:hover { opacity: .88 }
-  .psg-guide .psg-toggle:hover { text-decoration: underline; text-underline-offset: 3px }
+  .psg-guide .psg-toggle:enabled:hover { text-decoration: underline; text-underline-offset: 3px }
 }
-@container pstack-guide (max-width: 540px) {
-  .psg-results { padding: 10px }
-  .psg-row { grid-template-columns: minmax(0, 1fr) }
-  .psg-actions { grid-row: 3; justify-content: flex-end }
-  .psg-example:not([hidden]) { flex-direction: column; align-items: stretch }
-  .psg-example p { flex: auto }
-  .psg-row .psg-code { justify-self: start }
+@container pstack-guide (max-width: 500px) {
+  .psg-main { display: flex; flex-direction: column }
+  .psg-blocks { flex-direction: row; flex-wrap: wrap; gap: 5px; flex: none; overflow: visible }
+  .psg-guide .psg-block { flex: 1 0 auto; background: var(--background); color: var(--foreground); font-size: 13px; padding: 4px 11px; text-align: center }
+  .psg-side { flex: 1 }
+  .psg-results { padding: 8px 11px }
 }
-@container pstack-guide (max-width: 380px) {
-  .psg-header { padding-left: 3px; gap: 4px }
-  .psg-header h2 { font-size: 17px }
-  .psg-provider { padding: 3px 6px }
-  .psg-tabs { gap: 1px }
-  .psg-tabs button { font-size: 13px }
-  .psg-count { display: block; font-size: 12px }
-  .psg-search { gap: 5px; padding-left: 8px }
-  .psg-search input::placeholder { font-size: 13px }
-  .psg-lead { flex-direction: column; align-items: flex-start }
+@container pstack-guide (min-width: 500.01px) and (max-width: 620px) {
+  .psg-main { grid-template-columns: 172px minmax(0, 1fr) }
 }
 @media (pointer: coarse) {
   .psg-guide .psg-tool { width: 42px; height: 42px }
-  .psg-guide :is(.psg-code,.psg-insert), .psg-tabs button { min-height: 40px }
-  .psg-guide .psg-toggle { min-height: 36px; margin-block: -5px }
+  .psg-guide .psg-tool.psg-star { width: 40px; height: 36px }
+  .psg-guide :is(.psg-block, .psg-insert), .psg-tabs button { min-height: 40px }
+  .psg-guide :is(.psg-toggle, button.psg-code) { min-height: 36px }
   .psg-search input { font-size: 16px }
+}
+/* A short popup scrolls as a whole, so the list never shrinks to nothing. */
+.psg-guide[data-short] { overflow-y: auto; gap: 4px; padding: 4px }
+.psg-guide[data-short] .psg-main { flex: none }
+.psg-guide[data-short] .psg-results { max-height: 240px; flex: none }
+@media (max-height: 440px) {
+  .psg-guide { overflow-y: auto; gap: 4px; padding: 4px }
+  .psg-guide .psg-main { flex: none }
+  .psg-guide .psg-results { max-height: 240px; flex: none }
+}
+/* iPhone Duo folded: wide but low, so the switch takes two rows, not three. */
+@media (max-height: 740px) {
+  @container pstack-guide (min-width: 430px) and (max-width: 500px) {
+    .psg-guide .psg-block { min-height: 38px; padding: 4px 7px; font-size: 12px }
+    .psg-blocks { gap: 4px }
+  }
 }

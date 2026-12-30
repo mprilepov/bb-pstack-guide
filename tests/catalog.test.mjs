@@ -1,28 +1,32 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { command, entries, findEntry, search, supportedProvider } from "../catalog.ts";
+import { blocks, command, commands, entries, findEntry, rules, search, supportedProvider } from "../catalog.ts";
 import { addToDraft } from "../draft.ts";
 
-test("the approved catalogue has 36 commands and 24 principles with safe invocation names", () => {
-  assert.equal(entries.length, 60);
-  assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
-  assert.equal(entries.filter(e => e.id.startsWith("principle-")).length, 24);
+const readable = value => {
+  assert.match(value, /[а-яё]/i);
+  assert.doesNotMatch(value, /[\r\n\u0000-\u001f]/u);
+};
+
+test("36 commands and 24 rules, each in a known block, with safe invocation names", () => {
+  assert.equal(commands.length, 36);
+  assert.equal(rules.length, 24);
+  assert.equal(new Set(entries.map(e => e.id)).size, 60);
+  for (const b of blocks) assert(commands.some(e => e.block === b.id), b.id);
   for (const entry of entries) {
     assert.match(entry.id, /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
-    for (const key of ["title", "desc", "group", "example", "tags"]) {
-      assert.match(entry[key], /[а-яё]/i);
-      assert.doesNotMatch(entry[key], /[\r\n\u0000-\u001f]/u);
-    }
+    assert(blocks.some(b => b.id === entry.block), entry.id);
+    assert.equal(entry.id.startsWith("principle-"), entry.rule !== null);
+    for (const value of [entry.title, entry.desc, entry.tags, ...(entry.rule ? [entry.rule.label, entry.rule.say] : [entry.when, entry.example])]) readable(value);
     assert.equal(findEntry(entry.id), entry);
     for (const [provider, trigger] of [["codex", "$"], ["claude-code", "/"]]) {
       const expected = trigger + "pstack:" + entry.id;
       assert.equal(command(entry, provider), expected);
       assert.deepEqual(search(expected), [entry]);
-      for (const example of [true, false]) {
-        const input = { text: "", mentions: [] };
-        const written = addToDraft(input, entry.id, provider, example);
-        assert.equal(written.text, expected + " " + (example ? entry.example : ""));
-        assert.equal(addToDraft(written, entry.id, provider, example), written);
+      for (const phrase of [null, entry.example]) {
+        const written = addToDraft({ text: "", mentions: [] }, provider, { id: entry.id, phrase });
+        assert.equal(written.text, expected + " " + (phrase ?? ""));
+        assert.equal(addToDraft(written, provider, { id: entry.id, phrase }), written);
       }
     }
   }
